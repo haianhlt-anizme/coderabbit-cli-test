@@ -1,9 +1,10 @@
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class Main {
-
-    static int counter = 0;
+	// shared
+    static AtomicInteger counter = new AtomicInteger(0);
 
     static List<Integer> process(List<Integer> data) {
         List<Integer> result = new ArrayList<>();
@@ -22,8 +23,8 @@ public class Main {
     }
 
     static void worker(List<Integer> data) {
-        for (int i = 0; i < 100000; i++) {
-            counter++; // race condition
+        for (int i = 0; i < 10000; i++) {
+            counter.incrementAndGet();
         }
 
         List<Integer> processed = process(data);
@@ -39,8 +40,9 @@ public class Main {
         t1.start();
         t2.start();
 
-        Thread.sleep(1000); // bad synchronization
+        t1.join();
+        t2.join();
 
-        System.out.println("Final counter: " + counter);
+        System.out.println("Final counter: " + counter.get());
     }
 }
